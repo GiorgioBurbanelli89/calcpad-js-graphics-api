@@ -1,0 +1,103 @@
+#hide
+"hekatan-plot.cpd — API de graficas estilo MATLAB para Calcpad.
+"Todo el dibujo (canvas/<>) vive en hekatan-plot.js. Estas #def SOLO llaman a HkPlot.* :
+"ningun .cpd del usuario escribe '<> , solo: #include hekatan-plot.cpd ; calcular ; graficar.
+"Nombres = funciones de MATLAB. Color = ULTIMO argumento, pelado (red, #0000cc, royalblue).
+"
+"USO:
+"  #include hekatan-plot.cpd
+"  ... calculos ...
+"  #val
+"  figure$(fig1; W; H)        ' abre el lienzo (w,h en px)
+"  axis$(x0; x1; y0; y1)      ' rango de datos -> mapea a pixeles
+"  patch$(x1;y1; x2;y2; x3;y3; x4;y4; t)   ' cuadrilatero coloreado por t (0..1), jet_r
+"  plot$(x1;y1; x2;y2; col)   ' segmento
+"  quiver$(x;y; dx;dy; col)   ' flecha (vector)
+"  moment$(x;y; col)          ' flecha curva de momento
+"  text$(x;y; s; col) | title$(s) | xlabel$(s) | ylabel$(s)
+"  colorbar$(vmin; vmax)      ' barra de color con valores
+"  endfig$                    ' cierra
+"  #equ
+"
+"--- ENVOLTORIO (unica parte con <> ; carga hekatan-plot.js y abre el <script>) ---
+#def figure$(id$; w$; h$) = '<script src="https://calcpad.local/hekatan-plot.js"></script><script>HkPlot.figure("id$", 'w$', 'h$');</script><div style="display:none">
+#def endfig$ = '</div><script>HkPlot.endfig&&HkPlot.endfig();</script>
+"--- EJES ---
+#def axis$(x0$; x1$; y0$; y1$) = '<script>HkPlot.axis('x0$', 'x1$', 'y0$', 'y1$');</script>
+#def axischart$(x0$; x1$; y0$; y1$) = '<script>HkPlot.axischart('x0$', 'x1$', 'y0$', 'y1$');</script>
+#def semilogx$(x0$; x1$; y0$; y1$) = '<script>HkPlot.axislog('x0$', 'x1$', 'y0$', 'y1$', 1, 0);</script>
+#def semilogy$(x0$; x1$; y0$; y1$) = '<script>HkPlot.axislog('x0$', 'x1$', 'y0$', 'y1$', 0, 1);</script>
+#def loglog$(x0$; x1$; y0$; y1$) = '<script>HkPlot.axislog('x0$', 'x1$', 'y0$', 'y1$', 1, 1);</script>
+#def grid$(ndx$; ndy$) = '<script>HkPlot.grid('ndx$', 'ndy$');</script>
+#def datatip$(s$) = '<script>HkPlot.datatip("s$");</script>
+#def datapoint$(x$; y$; v$) = '<script>HkPlot.datapoint('x$', 'y$', 'v$');</script>
+#def hold$ = '<script>HkPlot.hold();</script>
+"--- RELLENOS / MALLAS ---
+#def patch$(x1$; y1$; x2$; y2$; x3$; y3$; x4$; y4$; t$) = '<script>HkPlot.patch(['x1$', 'y1$', 'x2$', 'y2$', 'x3$', 'y3$', 'x4$', 'y4$'], 't$');</script>
+#def patchi$(x1$; y1$; x2$; y2$; x3$; y3$; x4$; y4$; t1$; t2$; t3$; t4$) = '<script>HkPlot.patchi(['x1$', 'y1$', 'x2$', 'y2$', 'x3$', 'y3$', 'x4$', 'y4$'], 't1$', 't2$', 't3$', 't4$');</script>
+#def fill$(x1$; y1$; x2$; y2$; x3$; y3$; x4$; y4$; col$) = '<script>HkPlot.fill(['x1$', 'y1$', 'x2$', 'y2$', 'x3$', 'y3$', 'x4$', 'y4$'], "col$");</script>
+#def rectangle$(x1$; y1$; x2$; y2$; col$) = '<script>HkPlot.rectangle('x1$', 'y1$', 'x2$', 'y2$', "col$");</script>
+"--- LINEAS / PUNTOS ---
+#def plot$(x1$; y1$; x2$; y2$; col$) = '<script>HkPlot.plot('x1$', 'y1$', 'x2$', 'y2$', "col$");</script>
+#def line$(x1$; y1$; x2$; y2$; col$) = '<script>HkPlot.line('x1$', 'y1$', 'x2$', 'y2$', "col$");</script>
+#def scatter$(x$; y$; col$) = '<script>HkPlot.scatter('x$', 'y$', "col$");</script>
+#def fixed$(x1$; y$; x2$) = '<script>HkPlot.fixed('x1$', 'y$', 'x2$');</script>
+#def pinned$(x$; y$) = '<script>HkPlot.pinned('x$', 'y$');</script>
+"--- CHARTS MATLAB (1 elemento por llamada ; el .cpd hace el #for) ---
+#def bar$(x$; y$; w$; col$) = '<script>HkPlot.bar('x$', 'y$', 'w$', "col$");</script>
+#def stem$(x$; y$; col$) = '<script>HkPlot.stem('x$', 'y$', "col$");</script>
+#def area$(x1$; y1$; x2$; y2$; col$) = '<script>HkPlot.area('x1$', 'y1$', 'x2$', 'y2$', "col$");</script>
+#def stairs$(x1$; y1$; x2$; y2$; col$) = '<script>HkPlot.stairs('x1$', 'y1$', 'x2$', 'y2$', "col$");</script>
+#def errorbar$(x$; y$; e$; col$) = '<script>HkPlot.errorbar('x$', 'y$', 'e$', "col$");</script>
+#def marker$(x$; y$; t$; col$) = '<script>HkPlot.marker('x$', 'y$', "t$", "col$");</script>
+#def imagesc$(x$; y$; w$; h$; t$) = '<script>HkPlot.imagesc('x$', 'y$', 'w$', 'h$', 't$');</script>
+#def contour$(x0$; y0$; x1$; y1$; v00$; v10$; v11$; v01$; lv$; col$) = '<script>HkPlot.contourCell('x0$', 'y0$', 'x1$', 'y1$', 'v00$', 'v10$', 'v11$', 'v01$', 'lv$', "col$");</script>
+#def polar$(th$; r$; col$) = '<script>HkPlot.polar('th$', 'r$', "col$");</script>
+#def legend$(x$; y$; s$; col$) = '<script>HkPlot.legend('x$', 'y$', "s$", "col$");</script>
+#def pie$(cx$; cy$; r$; a0$; a1$; col$) = '<script>HkPlot.pie('cx$', 'cy$', 'r$', 'a0$', 'a1$', "col$");</script>
+#def compass$(dx$; dy$; col$) = '<script>HkPlot.compass('dx$', 'dy$', "col$");</script>
+"--- FLECHAS ---
+#def quiver$(x$; y$; dx$; dy$; col$) = '<script>HkPlot.quiver('x$', 'y$', 'dx$', 'dy$', "col$");</script>
+#def moment$(x$; y$; col$) = '<script>HkPlot.moment('x$', 'y$', "col$");</script>
+"--- TEXTO / TITULOS ---
+#def text$(x$; y$; s$; col$) = '<script>HkPlot.text('x$', 'y$', "s$", "col$");</script>
+#def title$(s$) = '<script>HkPlot.title("s$");</script>
+#def xlabel$(s$) = '<script>HkPlot.xlabel("s$");</script>
+#def ylabel$(s$) = '<script>HkPlot.ylabel("s$");</script>
+"--- COLOR ---
+#def colorbar$(vmin$; vmax$) = '<script>HkPlot.colorbar('vmin$', 'vmax$');</script>
+#def colorbarr$(vmin$; vmax$) = '<script>HkPlot.colorbar('vmin$', 'vmax$', 1);</script>
+#def colormap$(name$) = '<script>HkPlot.colormap("name$");</script>
+"--- 3D (surf / mesh / fill3) ; flujo: figure$ view3$ axis3$ fill3$... render3$ colorbar$ endfig$ ---
+#def figure3$(id$; w$; h$) = '<script src="https://calcpad.local/hekatan-3d.js"></script><script>Hk3D.figure3("id$", 'w$', 'h$');</script><div style="display:none">
+#def line3$(x1$; y1$; z1$; x2$; y2$; z2$; col$) = '<script>Hk3D.line3('x1$', 'y1$', 'z1$', 'x2$', 'y2$', 'z2$', "col$");</script>
+#def tick3$(x$; y$; z$; v$) = '<script>Hk3D.tick3('x$', 'y$', 'z$', 'v$');</script>
+#def label3$(x$; y$; z$; s$) = '<script>Hk3D.tick3('x$', 'y$', 'z$', "s$");</script>
+#def cartesian3$(x0$; x1$; y0$; y1$; z0$; z1$; ndx$; ndz$) = '<script>Hk3D.cartesian3('x0$', 'x1$', 'y0$', 'y1$', 'z0$', 'z1$', 'ndx$', 'ndz$');</script>
+#def datatip3$(s$) = '<script>Hk3D.datatip("s$");</script>
+#def datapoint3$(x$; z$; v$) = '<script>Hk3D.datapoint('x$', 0, 'z$', 'v$');</script>
+#def datapoint3d$(x$; y$; z$; v$) = '<script>Hk3D.datapoint('x$', 'y$', 'z$', 'v$');</script>
+#def colorbar3$(vmin$; vmax$; h$) = '<script>Hk3D.colorbar3('vmin$', 'vmax$', 'h$');</script>
+#def view3$(az$; el$) = '<script>Hk3D.view3('az$', 'el$');</script>
+#def axis3$(x0$; x1$; y0$; y1$; z0$; z1$) = '<script>Hk3D.axis3('x0$', 'x1$', 'y0$', 'y1$', 'z0$', 'z1$');</script>
+#def fill3$(x1$; y1$; z1$; x2$; y2$; z2$; x3$; y3$; z3$; x4$; y4$; z4$; t1$; t2$; t3$; t4$) = '<script>Hk3D.fill3(['x1$', 'y1$', 'z1$', 'x2$', 'y2$', 'z2$', 'x3$', 'y3$', 'z3$', 'x4$', 'y4$', 'z4$'], 't1$', 't2$', 't3$', 't4$');</script>
+#def fill3c$(x1$; y1$; z1$; x2$; y2$; z2$; x3$; y3$; z3$; x4$; y4$; z4$; col$) = '<script>Hk3D.fill3c(['x1$', 'y1$', 'z1$', 'x2$', 'y2$', 'z2$', 'x3$', 'y3$', 'z3$', 'x4$', 'y4$', 'z4$'], "col$");</script>
+#def cone3$(cx$; cy$; z0$; z1$; r$; col$) = '<script>Hk3D.cone3('cx$', 'cy$', 'z0$', 'z1$', 'r$', "col$");</script>
+#def fill3a$(x1$; y1$; z1$; x2$; y2$; z2$; x3$; y3$; z3$; x4$; y4$; z4$; col$) = '<script>Hk3D.fill3a(['x1$', 'y1$', 'z1$', 'x2$', 'y2$', 'z2$', 'x3$', 'y3$', 'z3$', 'x4$', 'y4$', 'z4$'], "col$");</script>
+#def cone3a$(cx$; cy$; z0$; z1$; r$; col$) = '<script>Hk3D.cone3a('cx$', 'cy$', 'z0$', 'z1$', 'r$', "col$");</script>
+"--- 3D charts (scatter3 / quiver3 / stem3) ---
+#def scatter3$(x$; y$; z$; t$) = '<script>Hk3D.point3('x$', 'y$', 'z$', 't$');</script>
+#def quiver3$(x$; y$; z$; dx$; dy$; dz$; col$) = '<script>Hk3D.quiver3('x$', 'y$', 'z$', 'dx$', 'dy$', 'dz$', "col$");</script>
+#def stem3$(x$; y$; z$; t$) = '<script>Hk3D.stem3('x$', 'y$', 'z$', 't$');</script>
+#def trisurf$(x1$; y1$; z1$; x2$; y2$; z2$; x3$; y3$; z3$; t1$; t2$; t3$) = '<script>Hk3D.tri3('x1$', 'y1$', 'z1$', 'x2$', 'y2$', 'z2$', 'x3$', 'y3$', 'z3$', 't1$', 't2$', 't3$');</script>
+#def sphere3$(cx$; cy$; cz$; r$; t$) = '<script>Hk3D.sphere('cx$', 'cy$', 'cz$', 'r$', 't$');</script>
+#def cylinder3$(cx$; cy$; z0$; z1$; r$; t$) = '<script>Hk3D.cylinder('cx$', 'cy$', 'z0$', 'z1$', 'r$', 't$');</script>
+#def cylinder3c$(cx$; cy$; z0$; z1$; r$; col$) = '<script>Hk3D.cylinder3c('cx$', 'cy$', 'z0$', 'z1$', 'r$', "col$");</script>
+#def lighting$(on$) = '<script>Hk3D.lighting("on$");</script>
+#def shading$(m$) = '<script>Hk3D.shading("m$");</script>
+#def render3$ = '<script>Hk3D.render3();</script>
+"--- BOTONES paso a paso (stepper widget) ---
+#def steps$(titulo$) = '<script src="https://calcpad.local/hekatan-plot.js"></script><script>HkPlot.steps("titulo$");</script>
+#def step$(t$; html$) = '<script>HkPlot.step("t$", "html$");</script>
+#def endsteps$ = '<script>HkPlot.endsteps();</script></script>
+#show
